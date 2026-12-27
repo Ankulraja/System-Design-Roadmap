@@ -282,18 +282,6 @@ window.ROADMAP = [
       ]
      },
      {
-      "id": "tail-latency-and-head-of-line-blocking",
-      "t": "Tail latency and head-of-line blocking",
-      "level": "Intermediate",
-      "covers": [],
-      "lessons": [
-       {
-        "title": "Lesson 12 — Average, Median, p90, p95, p99 & Tail Latency",
-        "url": "https://grizzly-satin-3d9.notion.site/4093a456da2681378f0fd82e01d44297"
-       }
-      ]
-     },
-     {
       "id": "concurrency-versus-request-rate",
       "t": "Concurrency versus request rate",
       "level": "Beginner",
@@ -302,20 +290,6 @@ window.ROADMAP = [
        {
         "title": "Lesson 13 — Concurrency vs Request Rate",
         "url": "https://grizzly-satin-3d9.notion.site/4093a456da2681089412c45e189d353d"
-       }
-      ]
-     },
-     {
-      "id": "little-s-law",
-      "t": "Little's Law",
-      "level": "Intermediate",
-      "covers": [
-       "Little's Law: concurrency, throughput, and latency"
-      ],
-      "lessons": [
-       {
-        "title": "Lesson 14 — Little’s Law: Concurrency, Throughput & Latency",
-        "url": "https://grizzly-satin-3d9.notion.site/4093a456da26813f989eeddadc1cb0b5"
        }
       ]
      },
@@ -347,6 +321,32 @@ window.ROADMAP = [
        {
         "title": "Lesson 16 — CPU-bound, Memory-bound, I/O-bound & Network-bound Workloads",
         "url": "https://grizzly-satin-3d9.notion.site/40a3a456da26816d9ed7d63b387d454a"
+       }
+      ]
+     },
+     {
+      "id": "tail-latency-and-head-of-line-blocking",
+      "t": "Tail latency and head-of-line blocking",
+      "level": "Intermediate",
+      "covers": [],
+      "lessons": [
+       {
+        "title": "Lesson 12 — Average, Median, p90, p95, p99 & Tail Latency",
+        "url": "https://grizzly-satin-3d9.notion.site/4093a456da2681378f0fd82e01d44297"
+       }
+      ]
+     },
+     {
+      "id": "little-s-law",
+      "t": "Little's Law",
+      "level": "Intermediate",
+      "covers": [
+       "Little's Law: concurrency, throughput, and latency"
+      ],
+      "lessons": [
+       {
+        "title": "Lesson 14 — Little’s Law: Concurrency, Throughput & Latency",
+        "url": "https://grizzly-satin-3d9.notion.site/4093a456da26813f989eeddadc1cb0b5"
        }
       ]
      },
@@ -490,32 +490,12 @@ window.ROADMAP = [
       ]
      },
      {
-      "id": "http-1-1-http-2-and-http-3",
-      "t": "HTTP/1.1, HTTP/2, and HTTP/3",
-      "level": "Intermediate",
-      "covers": [
-       "HTTP/1.1, HTTP/2, and HTTP/3 at an architectural level"
-      ]
-     },
-     {
-      "id": "connection-reuse-and-keep-alive",
-      "t": "Connection reuse and keep-alive",
-      "level": "Intermediate",
-      "covers": []
-     },
-     {
       "id": "forward-proxy-versus-reverse-proxy",
       "t": "Forward proxy versus reverse proxy",
       "level": "Beginner",
       "covers": [
        "Reverse proxies and forward proxies"
       ]
-     },
-     {
-      "id": "layer-4-versus-layer-7-load-balancing",
-      "t": "Layer 4 versus Layer 7 load balancing",
-      "level": "Intermediate",
-      "covers": []
      },
      {
       "id": "rest-versus-grpc",
@@ -532,6 +512,26 @@ window.ROADMAP = [
       "covers": [
        "WebSockets, Server-Sent Events (SSE), and long polling"
       ]
+     },
+     {
+      "id": "http-1-1-http-2-and-http-3",
+      "t": "HTTP/1.1, HTTP/2, and HTTP/3",
+      "level": "Intermediate",
+      "covers": [
+       "HTTP/1.1, HTTP/2, and HTTP/3 at an architectural level"
+      ]
+     },
+     {
+      "id": "connection-reuse-and-keep-alive",
+      "t": "Connection reuse and keep-alive",
+      "level": "Intermediate",
+      "covers": []
+     },
+     {
+      "id": "layer-4-versus-layer-7-load-balancing",
+      "t": "Layer 4 versus Layer 7 load balancing",
+      "level": "Intermediate",
+      "covers": []
      }
     ]
    },
@@ -628,6 +628,15 @@ window.ROADMAP = [
       ]
      },
      {
+      "id": "rounding-units-and-stating-assumptions",
+      "t": "Rounding, units, and stating assumptions",
+      "level": "Beginner",
+      "covers": [
+       "Unit conversion and order-of-magnitude checks",
+       "Explicit assumptions, uncertainty ranges, and safety margins"
+      ]
+     },
+     {
       "id": "server-count-estimate",
       "t": "Server count estimate",
       "level": "Intermediate",
@@ -652,15 +661,6 @@ window.ROADMAP = [
       "covers": [
        "Queue backlog and drain-time estimates",
        "Backlog sizing and drain-time estimation"
-      ]
-     },
-     {
-      "id": "rounding-units-and-stating-assumptions",
-      "t": "Rounding, units, and stating assumptions",
-      "level": "Beginner",
-      "covers": [
-       "Unit conversion and order-of-magnitude checks",
-       "Explicit assumptions, uncertainty ranges, and safety margins"
       ]
      }
     ]
@@ -772,6 +772,21 @@ window.ROADMAP = [
     "title": "SQL performance",
     "topics": [
      {
+      "id": "n-1-query-problem",
+      "t": "N+1 query problem",
+      "level": "Beginner",
+      "covers": []
+     },
+     {
+      "id": "offset-versus-cursor-pagination",
+      "t": "Offset versus cursor pagination",
+      "level": "Beginner",
+      "covers": [
+       "Offset pagination versus keyset pagination",
+       "Search pagination and deep-pagination costs"
+      ]
+     },
+     {
       "id": "how-a-sql-query-runs",
       "t": "How a SQL query runs",
       "level": "Intermediate",
@@ -809,21 +824,6 @@ window.ROADMAP = [
       ]
      },
      {
-      "id": "n-1-query-problem",
-      "t": "N+1 query problem",
-      "level": "Beginner",
-      "covers": []
-     },
-     {
-      "id": "offset-versus-cursor-pagination",
-      "t": "Offset versus cursor pagination",
-      "level": "Beginner",
-      "covers": [
-       "Offset pagination versus keyset pagination",
-       "Search pagination and deep-pagination costs"
-      ]
-     },
-     {
       "id": "slow-query-diagnosis",
       "t": "Slow query diagnosis",
       "level": "Intermediate",
@@ -843,6 +843,24 @@ window.ROADMAP = [
       "t": "How a B-tree index works",
       "level": "Beginner",
       "covers": []
+     },
+     {
+      "id": "unique-indexes-and-constraints",
+      "t": "Unique indexes and constraints",
+      "level": "Beginner",
+      "covers": [
+       "Unique constraints as concurrency safeguards"
+      ]
+     },
+     {
+      "id": "choosing-indexes-from-query-patterns",
+      "t": "Choosing indexes from query patterns",
+      "level": "Beginner",
+      "covers": [
+       "Index selectivity and cardinality",
+       "Sorting and index-supported ordering",
+       "Design schemas and justify indexes from query patterns"
+      ]
      },
      {
       "id": "hash-gin-and-brin-indexes",
@@ -883,24 +901,6 @@ window.ROADMAP = [
       "covers": []
      },
      {
-      "id": "unique-indexes-and-constraints",
-      "t": "Unique indexes and constraints",
-      "level": "Beginner",
-      "covers": [
-       "Unique constraints as concurrency safeguards"
-      ]
-     },
-     {
-      "id": "choosing-indexes-from-query-patterns",
-      "t": "Choosing indexes from query patterns",
-      "level": "Beginner",
-      "covers": [
-       "Index selectivity and cardinality",
-       "Sorting and index-supported ordering",
-       "Design schemas and justify indexes from query patterns"
-      ]
-     },
-     {
       "id": "write-cost-of-indexes",
       "t": "Write cost of indexes",
       "level": "Intermediate",
@@ -937,12 +937,6 @@ window.ROADMAP = [
       "id": "dirty-non-repeatable-and-phantom-reads",
       "t": "Dirty, non-repeatable, and phantom reads",
       "level": "Intermediate",
-      "covers": []
-     },
-     {
-      "id": "lost-updates-and-write-skew",
-      "t": "Lost updates and write skew",
-      "level": "Advanced",
       "covers": []
      },
      {
@@ -988,6 +982,12 @@ window.ROADMAP = [
        "Atomic updates and conditional writes",
        "Compare-and-set operations"
       ]
+     },
+     {
+      "id": "lost-updates-and-write-skew",
+      "t": "Lost updates and write skew",
+      "level": "Advanced",
+      "covers": []
      }
     ]
    },
@@ -1019,6 +1019,15 @@ window.ROADMAP = [
       "covers": []
      },
      {
+      "id": "database-versus-search-engine",
+      "t": "Database versus search engine",
+      "level": "Beginner",
+      "covers": [
+       "Search-oriented indexes",
+       "Relational queries versus full-text search"
+      ]
+     },
+     {
       "id": "wide-column-databases",
       "t": "Wide-column databases",
       "level": "Intermediate",
@@ -1035,15 +1044,6 @@ window.ROADMAP = [
       "t": "Time-series databases",
       "level": "Intermediate",
       "covers": []
-     },
-     {
-      "id": "database-versus-search-engine",
-      "t": "Database versus search engine",
-      "level": "Beginner",
-      "covers": [
-       "Search-oriented indexes",
-       "Relational queries versus full-text search"
-      ]
      }
     ]
    },
@@ -1254,6 +1254,16 @@ window.ROADMAP = [
       ]
      },
      {
+      "id": "redundancy-and-single-points-of-failure",
+      "t": "Redundancy and single points of failure",
+      "level": "Beginner",
+      "covers": [
+       "Fault tolerance and redundancy",
+       "Reliability of critical dependencies",
+       "Redundant application and data tiers"
+      ]
+     },
+     {
       "id": "network-partitions",
       "t": "Network partitions",
       "level": "Intermediate",
@@ -1265,16 +1275,6 @@ window.ROADMAP = [
       "level": "Intermediate",
       "covers": [
        "Message delay, duplication, loss, and reordering"
-      ]
-     },
-     {
-      "id": "redundancy-and-single-points-of-failure",
-      "t": "Redundancy and single points of failure",
-      "level": "Beginner",
-      "covers": [
-       "Fault tolerance and redundancy",
-       "Reliability of critical dependencies",
-       "Redundant application and data tiers"
       ]
      },
      {
@@ -1899,13 +1899,12 @@ window.ROADMAP = [
       ]
      },
      {
-      "id": "exactly-once-processing",
-      "t": "Exactly-once processing",
-      "level": "Advanced",
+      "id": "dead-letter-queues-and-poison-messages",
+      "t": "Dead-letter queues and poison messages",
+      "level": "Beginner",
       "covers": [
-       "Limits of end-to-end exactly-once effects",
-       "Exactly-once semantics within supported transactional boundaries",
-       "Effectively-once business outcomes"
+       "Dead-letter queues and dead-letter topics",
+       "Retry limits and poison jobs"
       ]
      },
      {
@@ -1941,15 +1940,6 @@ window.ROADMAP = [
       ]
      },
      {
-      "id": "dead-letter-queues-and-poison-messages",
-      "t": "Dead-letter queues and poison messages",
-      "level": "Beginner",
-      "covers": [
-       "Dead-letter queues and dead-letter topics",
-       "Retry limits and poison jobs"
-      ]
-     },
-     {
       "id": "retry-topics-and-delayed-retries",
       "t": "Retry topics and delayed retries",
       "level": "Intermediate",
@@ -1966,6 +1956,16 @@ window.ROADMAP = [
        "Replay, cancellation, and manual redrive",
        "Safe replay and reprocessing",
        "Event replay and historical corrections"
+      ]
+     },
+     {
+      "id": "exactly-once-processing",
+      "t": "Exactly-once processing",
+      "level": "Advanced",
+      "covers": [
+       "Limits of end-to-end exactly-once effects",
+       "Exactly-once semantics within supported transactional boundaries",
+       "Effectively-once business outcomes"
       ]
      }
     ]
@@ -2217,6 +2217,12 @@ window.ROADMAP = [
       ]
      },
      {
+      "id": "redis-data-structures",
+      "t": "Redis data structures",
+      "level": "Beginner",
+      "covers": []
+     },
+     {
       "id": "read-through-and-write-through",
       "t": "Read-through and write-through",
       "level": "Intermediate",
@@ -2275,12 +2281,6 @@ window.ROADMAP = [
       "id": "cache-failure-and-database-fallback",
       "t": "Cache failure and database fallback",
       "level": "Intermediate",
-      "covers": []
-     },
-     {
-      "id": "redis-data-structures",
-      "t": "Redis data structures",
-      "level": "Beginner",
       "covers": []
      },
      {
@@ -3275,6 +3275,16 @@ window.ROADMAP = [
       ]
      },
      {
+      "id": "regions-and-availability-zones",
+      "t": "Regions and availability zones",
+      "level": "Beginner",
+      "covers": [
+       "Availability zones and placement strategies",
+       "Regional and availability-zone selection",
+       "Single-region multi-zone design"
+      ]
+     },
+     {
       "id": "readiness-and-liveness-probes",
       "t": "Readiness and liveness probes",
       "level": "Intermediate",
@@ -3289,16 +3299,6 @@ window.ROADMAP = [
       "covers": [
        "Resource requests and limits",
        "CPU throttling and memory pressure"
-      ]
-     },
-     {
-      "id": "regions-and-availability-zones",
-      "t": "Regions and availability zones",
-      "level": "Beginner",
-      "covers": [
-       "Availability zones and placement strategies",
-       "Regional and availability-zone selection",
-       "Single-region multi-zone design"
       ]
      }
     ]
@@ -3322,6 +3322,12 @@ window.ROADMAP = [
       "covers": []
      },
      {
+      "id": "feature-flags",
+      "t": "Feature flags",
+      "level": "Beginner",
+      "covers": []
+     },
+     {
       "id": "canary-release",
       "t": "Canary release",
       "level": "Intermediate",
@@ -3330,12 +3336,6 @@ window.ROADMAP = [
        "Release health checks and deployment gates",
        "Shadow traffic and canary validation"
       ]
-     },
-     {
-      "id": "feature-flags",
-      "t": "Feature flags",
-      "level": "Beginner",
-      "covers": []
      },
      {
       "id": "rollback-versus-roll-forward",
@@ -3355,6 +3355,15 @@ window.ROADMAP = [
     "title": "Incidents",
     "topics": [
      {
+      "id": "root-cause-analysis-and-postmortems",
+      "t": "Root cause analysis and postmortems",
+      "level": "Beginner",
+      "covers": [
+       "Root-cause analysis and incident timelines",
+       "Postmortems and corrective actions"
+      ]
+     },
+     {
       "id": "incident-response",
       "t": "Incident response",
       "level": "Intermediate",
@@ -3362,15 +3371,6 @@ window.ROADMAP = [
        "Incident response and severity",
        "On-call ownership and escalation",
        "Incident severity and communication"
-      ]
-     },
-     {
-      "id": "root-cause-analysis-and-postmortems",
-      "t": "Root cause analysis and postmortems",
-      "level": "Beginner",
-      "covers": [
-       "Root-cause analysis and incident timelines",
-       "Postmortems and corrective actions"
       ]
      }
     ]
@@ -4073,6 +4073,15 @@ window.ROADMAP = [
       ]
      },
      {
+      "id": "summarize-design-and-risks",
+      "t": "Summarize design and risks",
+      "level": "Beginner",
+      "covers": [
+       "Summarize the design and remaining risks",
+       "Communication: structured reasoning and responsiveness"
+      ]
+     },
+     {
       "id": "deep-dive-into-the-hardest-part",
       "t": "Deep dive into the hardest part",
       "level": "Intermediate",
@@ -4110,15 +4119,6 @@ window.ROADMAP = [
       "level": "Intermediate",
       "covers": [
        "Adapt when the interviewer introduces new constraints"
-      ]
-     },
-     {
-      "id": "summarize-design-and-risks",
-      "t": "Summarize design and risks",
-      "level": "Beginner",
-      "covers": [
-       "Summarize the design and remaining risks",
-       "Communication: structured reasoning and responsiveness"
       ]
      },
      {

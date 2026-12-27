@@ -43,6 +43,9 @@ for (const t of phases.flatMap(p => p.sections.flatMap(s => s.topics))) {
   const seen = new Set(words(t.t));
   t.covers = t.covers.filter(c => { const w = words(c), adds = w.some(x => !seen.has(x)); w.forEach(x => seen.add(x)); return adds; });
 }
+// In every section: Beginner first, then Intermediate, then Advanced (otherwise the order in TOPICS.md)
+const ORDER = ['Beginner', 'Intermediate', 'Advanced'];
+for (const s of phases.flatMap(p => p.sections)) s.topics.sort((a, b) => ORDER.indexOf(a.level) - ORDER.indexOf(b.level));
 const all = phases.flatMap(p => p.sections.flatMap(s => s.topics)), ids = new Set(all.map(t => t.id));
 if (ids.size !== all.length) throw new Error('Two topics have the same name');
 // Old topic ids, so notes saved before the list was shortened still find their topic
