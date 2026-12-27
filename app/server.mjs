@@ -10,7 +10,7 @@ const PUBLIC = path.join(here, 'public');
 const DATA = process.env.DATA_DIR || path.join(here, '..', 'data');
 const FILES = path.join(DATA, 'files'), BACKUPS = path.join(DATA, 'backups'), STATE = path.join(DATA, 'state.json');
 const PORT = +(process.env.PORT || 4321);
-const PAGE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const PAGE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 await fs.mkdir(FILES, { recursive: true });
 await fs.mkdir(BACKUPS, { recursive: true });
