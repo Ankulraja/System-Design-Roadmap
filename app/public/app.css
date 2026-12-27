@@ -43,6 +43,8 @@ input,textarea,select{background:var(--bg);border:1px solid light-dark(#c4c7cb,#
 #pick{display:none}.tools{display:grid;grid-template-columns:minmax(0,1fr) 140px 160px;gap:10px;margin-bottom:28px}
 section.s{margin-top:32px}.s header{display:flex;justify-content:space-between;gap:16px}
 summary{cursor:pointer;padding:9px 0;font-weight:500}details ul{padding:0 0 12px 20px}
+.plusadd{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0 -10px}.plusadd .lg{width:18px;height:18px}
+.addt{display:grid;grid-template-columns:minmax(0,1fr) 160px auto auto;gap:10px;margin-top:12px}.addt .err{grid-column:1/-1;margin:0}@media(max-width:600px){.addt{grid-template-columns:1fr 1fr}.addt input,.addt select{grid-column:1/-1}.addt .btn{justify-content:center}}
 /* one topic */
 .tpg{display:grid;grid-template:"sib hd hd" auto "sib tp links" 1fr / 260px minmax(0,1fr) 300px;gap:24px 40px;padding-block:32px 80px;align-items:start}
 .sib{grid-area:sib}.hd{grid-area:hd}.tp{grid-area:tp}.tp>:first-child{padding-top:0;margin-top:0}

@@ -15,6 +15,32 @@ if(demo){
   T.slice(0,34).forEach((t,i)=>{const ago=27-Math.floor(i/1.25);S.topics[t.id]={m:[true,true,true,true],due:day(i%8?1+i%9:0),r:1};S.log.push({d:day(-ago),id:t.id,done:true})});
   S.log.push({d:day(),text:'Estimated storage for 2 TB a day. I forgot replication the first time.'});
 }
+// Topics you added yourself are kept with your notes: S.mine = [{id, t, level, s: section id}]
+function placeMine(){
+  const secs=R.flatMap(p=>p.sections);
+  secs.forEach(s=>{s.topics=s.topics.filter(t=>!t.mine)});
+  (S.mine||[]).forEach(x=>{const s=secs.find(s=>s.id===x.s)||secs.find(s=>s.id.split('.')[0]===x.s.split('.')[0])||secs[0];s.topics.push({id:x.id,t:x.t,level:x.level,covers:[],mine:true})});
+  secs.forEach(s=>s.topics.sort((a,b)=>LEVELS.indexOf(a.level)-LEVELS.indexOf(b.level)));
+  T.splice(0,T.length,...R.flatMap(p=>p.sections.flatMap(s=>s.topics.map(t=>Object.assign(t,{p,s})))));
+  byId.clear();T.forEach(t=>byId.set(t.id,t));
+}
+let adding='',editT='',lastLevel='Beginner';
+const topicForm=(x,sid)=>`<form class="addt" data-sec="${esc(sid)}" data-id="${esc(x?.id||'')}"><input id="tname" aria-label="Topic name" placeholder="Topic name" maxlength="120" required autocomplete="off" value="${esc(x?.t||'')}"><select id="tlevel" aria-label="Level">${LEVELS.map(l=>`<option${l===(x?.level||lastLevel)?' selected':''}>${l}</option>`).join('')}</select><button class="btn go">${x?'Save':'Add'}</button><button class="sm" type="button" data-tcancel>Cancel</button><p class="err" id="terr" role="alert"></p></form>`;
+const redrawTopics=focus=>{keep(render);if(focus)document.querySelector(focus)?.focus()};
+function saveTopic(form){
+  const name=$('#tname').value.trim().replace(/\s+/g,' '),level=$('#tlevel').value,id=form.dataset.id;if(!name)return;
+  const same=T.find(t=>t.id!==id&&t.t.toLowerCase()===name.toLowerCase());
+  if(same){$('#terr').textContent=`You already have this topic in ${same.p.short}, ${same.s.title}.`;return}
+  if(id)Object.assign(S.mine.find(x=>x.id===id),{t:name,level});
+  else{(S.mine||=[]).push({id:'my-'+uid(),t:name,level,s:form.dataset.sec});lastLevel=level;if(lv!=='all'&&lv!==level)lv='all';if(f==='Done')f='all'}
+  const sec=form.dataset.sec;adding=editT='';save();redrawTopics(id?'[data-tedit]':`[data-addt="${sec}"]`);toast(id?'Topic saved':'Topic added');
+}
+function deleteTopic(id){
+  const i=S.mine.findIndex(x=>x.id===id),x=S.mine[i],t=byId.get(id),notes=S.topics[id],n=savedCount(t);
+  if(n&&!confirm(`Delete "${x.t}" and its ${n} saved item${n===1?'':'s'}?`))return;
+  S.mine.splice(i,1);delete S.topics[id];save();location.hash='#/topics/'+t.p.id;
+  toast('Topic deleted',()=>{S.mine.splice(Math.min(i,S.mine.length),0,x);if(notes)S.topics[id]=notes;save();keep(render)});
+}
 const steps=t=>(S.topics[t.id]?.m||[]).filter(Boolean).length;
 const list=p=>p.sections.flatMap(s=>s.topics);
 const mastered=a=>a.filter(t=>steps(t)===4).length;
@@ -47,7 +73,7 @@ function results(id){
   if(q){const a=T.filter(match);return`<h2>${a.length} matching topic${a.length===1?'':'s'}</h2>${a.length?`<ul class="list">${a.slice(0,200).map(t=>item(t,1)).join('')}</ul>${a.length>200?'<p class="soft">Showing the first 200. Type more to narrow it down.</p>':''}`:'<p class="empty">Try a shorter word, or set the filter to all topics.</p>'}`}
   const p=R.find(p=>p.id===id);let g='';
   const secs=p.sections.map(s=>{const a=s.topics.filter(match);if(!a.length)return'';const h=s.group&&s.group!==g?`<h2 style="margin-top:36px">${esc(g=s.group)}</h2>`:'';
-    return h+`<section class="s"><header><h3>${s.id==='F'?'':esc(s.id.replace('11-','Problem '))+' '}${esc(s.title)}</h3><span class="soft">${mastered(s.topics)} of ${s.topics.length}</span></header><ul class="list">${a.map(t=>item(t)).join('')}</ul></section>`}).join('');
+    return h+`<section class="s"><header><h3>${s.id==='F'?'':esc(s.id.replace('11-','Problem '))+' '}${esc(s.title)}</h3><span class="soft">${mastered(s.topics)} of ${s.topics.length}</span></header><ul class="list">${a.map(t=>item(t)).join('')}</ul>${q?'':adding===s.id?topicForm(null,s.id):`<button class="sm add plusadd" data-addt="${esc(s.id)}"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add topic</button>`}</section>`}).join('');
   return`<h1 style="margin-bottom:6px">${esc(p.title)}</h1><p class="soft">Priority: ${esc(p.priority)}${p.prerequisites?`. Before this: ${esc(p.prerequisites)}`:''}</p>
   ${p.extras.length?`<div style="margin-top:18px">${p.extras.map(e=>`<details><summary>${esc(e.title)}</summary><ul>${e.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`).join('')}</div>`:''}${secs||'<p class="empty">No topics in this phase match the filter.</p>'}`;
 }
@@ -67,17 +93,22 @@ function log(){
   ${days.length?`<p class="soft" style="margin-top:20px">Topics done or reviewed each day, last 4 weeks. Most in a day: ${Math.max(...span.map(cnt))}.</p><div class="wk" role="img" aria-label="Topics done or reviewed each day over the last 4 weeks">${span.map(d=>`<i title="${nice(d)}: ${cnt(d)}" style="height:${cnt(d)/max*100}%"></i>`).join('')}</div><div class="row soft" style="justify-content:space-between"><span>${nice(span[0])}</span><span>Today</span></div>`:''}
   <form id="add" style="margin:28px 0"><label for="entry" style="font-weight:600">What did you learn today?</label><textarea id="entry" rows="3" required style="margin:8px 0 12px"></textarea><button class="btn go">Add to log</button></form>
   ${days.map(d=>`<div class="day"><h3>${nice(d)}</h3><div>${S.log.filter(e=>e.d===d&&e.text).map(e=>`<p style="white-space:pre-wrap;margin-bottom:8px">${esc(e.text)} <button class="btn" style="min-height:44px;padding:2px 12px;border-width:1px" data-del="${S.log.indexOf(e)}">Delete</button></p>`).join('')}<ul>${[...new Set(S.log.filter(e=>e.d===d&&byId.has(e.id)).map(e=>e.id))].map(id=>`<li>${esc(byId.get(id).t)}: ${S.log.filter(e=>e.d===d&&e.id===id).map(e=>e.done?'done':e.step==null?'reviewed':STEPS[e.step][0].toLowerCase()).join(', ')}</li>`).join('')}</ul></div></div>`).join('')}
-  <h2 style="margin-top:36px">Backup</h2><p class="soft" style="margin:6px 0 14px">Everything is saved on this Mac in the project's data folder, with a dated copy for each day you study. To back up images and recordings too, copy that whole folder. The download below has your text and progress only.</p><div class="row"><button class="btn" id="exp">Download backup</button><button class="btn" id="imp">Restore backup</button><input type="file" id="file" accept=".json" hidden></div><p id="msg" role="status" style="margin-top:10px"></p></div></div>`;
+  <h2 style="margin-top:36px">Backup</h2><p class="soft" style="margin:6px 0 14px">${online?'Everything is saved in your private online storage, with a dated copy for each day you study.':"Everything is saved on this Mac in the project's data folder, with a dated copy for each day you study. To back up images and recordings too, copy that whole folder."} The download below has your text and progress only.</p><div class="row"><button class="btn" id="exp">Download backup</button><button class="btn" id="imp">Restore backup</button><input type="file" id="file" accept=".json" hidden></div><p id="msg" role="status" style="margin-top:10px"></p></div></div>`;
 }
 const route=()=>{const h=decodeURIComponent(location.hash);if(h.startsWith('#/topic/')&&byId.has(h.slice(8)))return{v:'topic',id:h.slice(8)};const[,v='journey',id]=h.split('/');return{v:['topics','library','review','log'].includes(v)?v:'journey',id:R.some(p=>p.id===id)?id:(next()||T[0]).p.id}};
 function render(){
+  placeMine();
   const{v,id}=route(),d=due().length;
   $('#nav').innerHTML=[['journey','Journey'],['topics','Topics'],['library','Library'],['review','Review'+(d?` (${d})`:'')],['log','Log']].map(([k,l])=>`<a href="#/${k}"${k===v||(k==='topics'&&v==='topic')?' aria-current="page"':''}>${l}</a>`).join('');
   $('#main').innerHTML={journey,topics:()=>topics(id),topic:()=>topicPage(id),library,review,log}[v]();drawMap();if(v==='topic')afterTopic();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if(D.t)location.hash='#/topic/'+D.t;
+  if(D.addt){adding=D.addt;redrawTopics('#tname')}
+  else if('tcancel'in D){const s=adding;adding=editT='';redrawTopics(s?`[data-addt="${s}"]`:'[data-tedit]')}
+  else if(D.tedit){editT=D.tedit;redrawTopics('#tname')}
+  else if(D.tdel)deleteTopic(D.tdel);
+  else if(D.t)location.hash='#/topic/'+D.t;
   else if(D.go)location.hash='#/topics/'+D.go;
   else if(D.rev){const x=S.topics[D.id];if(+D.rev)x.r=Math.min(GAPS.length-1,(x.r||0)+1);else x.r=0;x.due=day(GAPS[x.r]);S.log.push({d:day(),id:D.id});save();render()}
   else if(D.del){S.log.splice(+D.del,1);save();render()}
@@ -93,4 +124,4 @@ document.addEventListener('change',async e=>{const x=e.target;
 });
 document.addEventListener('input',e=>{const x=e.target;
   if(x.id==='q'){q=x.value.trim();$('#res').innerHTML=results(route().id)}});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='add')return;const v=$('#entry').value.trim();if(v){S.log.push({d:day(),text:v});save();render()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('.addt'))return saveTopic(e.target);if(e.target.id!=='add')return;const v=$('#entry').value.trim();if(v){S.log.push({d:day(),text:v});save();render()}});

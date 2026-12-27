@@ -188,7 +188,7 @@ function topicPage(id) {
   return `<div class="band"><div class="in tpg"><nav class="sib" aria-label="${esc(t.s.title)}"><a class="up" href="#/topics/${esc(t.p.id)}">${esc(t.p.short)}</a><h2>${esc(t.s.title)}</h2><p class="soft">${mastered(sib)} of ${sib.length} done</p><div class="bar"><i style="width:${share(sib)}%"></i></div>
   <ul>${sib.map(x => `<li><a href="#/topic/${esc(x.id)}"${x === t ? ' aria-current="page"' : ''}><span class="tick${isDone(x) ? ' on' : ''}" role="img" aria-label="${isDone(x) ? 'Done' : 'Not done'}"></span><span>${esc(x.t)}</span></a></li>`).join('')}</ul></nav>
   <div class="hd"><a class="crumb" href="#/topics/${esc(t.p.id)}">${esc(t.p.short)} / ${esc(t.s.title)}</a>
-  <div class="ttl"><h1>${esc(t.t)}</h1><button class="btn${isDone(t) ? ' on' : ''}" id="done" data-act="toggle" aria-pressed="${isDone(t)}"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7"/></svg>${isDone(t) ? 'Done' : 'Mark as done'}</button></div><div class="about">${chip(t)}${t.covers.length ? `<span class="soft">Covers: ${t.covers.map(esc).join('; ')}</span>` : ''}</div></div>
+  <div class="ttl"><h1>${esc(t.t)}</h1><button class="btn${isDone(t) ? ' on' : ''}" id="done" data-act="toggle" aria-pressed="${isDone(t)}"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7"/></svg>${isDone(t) ? 'Done' : 'Mark as done'}</button></div>${editT === t.id ? topicForm(t, t.s.id) : ''}<div class="about">${chip(t)}${t.mine && editT !== t.id ? `<span><button class="sm" data-tedit="${esc(t.id)}">Edit</button><button class="sm del" data-tdel="${esc(t.id)}">Delete</button></span>` : ''}${t.covers.length ? `<span class="soft">Covers: ${t.covers.map(esc).join('; ')}</span>` : ''}</div></div>
   <aside class="links" id="sec-links"><h2 class="vh">Links</h2>
   <form id="addlink"><input id="url" aria-label="YouTube, article or chat link" placeholder="Paste a link" required autocomplete="off"><button class="plus" aria-label="Add link" title="Add link"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form><p class="err" id="linkerr" role="alert"></p>
   ${t.lessons || s.links.length ? '' : `<div class="logos">${['YouTube', 'ChatGPT chat', 'Claude chat', 'Notion', 'Article'].map(logo).join('')}</div>`}${(t.lessons || []).map(l => `<div class="it li">${logo('Notion')}<div><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.title)}</a></div></div>`).join('')}${s.links.map(linkItem).join('')}</aside>
@@ -196,7 +196,7 @@ function topicPage(id) {
   ${voice ? `<section class="sec" id="sec-voice"><header><h2>In my own words</h2></header>
   <div class="rec"><div class="row"><button class="btn go" id="recgo">Start recording</button><select id="lang" aria-label="Language you will speak">${[['en-IN', 'English (India)'], ['hi-IN', 'Hindi'], ['en-US', 'English (US)']].map(([v, l]) => `<option value="${v}"${v === lang ? ' selected' : ''}>${l}</option>`).join('')}</select><b id="clock"></b></div>
   <p class="live" id="live" aria-live="polite"></p><p class="err" id="recerr" role="alert"></p>
-  <small>Chrome sends your voice to Google to turn it into text. The recording stays on this Mac.</small></div>
+  <small>Chrome sends your voice to Google to turn it into text. The recording is saved ${online ? 'in your private online storage' : 'on this Mac'}.</small></div>
   ${pending.map(u => `<div class="it"><p class="err">This recording is not saved yet.</p><p>${esc(u.text)}</p><button class="btn" data-act="retry" data-i="${u.key}">Try saving again</button></div>`).join('')}
   ${s.recs.map(x => { const ed = editing.has(x.id); return `<div class="it"><span class="kind">${esc(nice(x.d))}</span><audio controls preload="metadata" src="${fileUrl(x.file)}"></audio>${ed ? area('recs', x, 'text', 'Transcript', 7) : `<p style="white-space:pre-wrap;margin-top:8px">${esc(x.text || 'No transcript. Choose Edit to type one.')}</p>`}<div class="acts${ed ? ' keep' : ''}">${act(ed ? 'done' : 'edit', ed ? 'Done' : 'Edit', 'recs', x.id)}${act('del', 'Delete', 'recs', x.id, 'del')}</div></div>`; }).join('')}</section>` : ''}
   <div class="more"><h2>${savedCount(t) ? 'Add more' : 'Build your notes'}</h2><div class="tiles">${s.sections.filter(x => !see(x)).map(x => tile(x.id, esc(x.title))).join('')}${voice ? '' : tile('voice', 'Voice explanation')}${tile('own', 'Your own section')}</div></div>
@@ -462,13 +462,13 @@ document.addEventListener('submit', async e => {
 const spots = new Map(); let last = location.hash, wasTopic = false;
 addEventListener('scroll', () => spots.set(last, scrollY), { passive: true });
 addEventListener('hashchange', () => {
-  if (rec) stopRec(); q = ''; const from = wasTopic; last = location.hash; wasTopic = route().v === 'topic'; editing.clear(); shown.clear(); const y = spots.get(last) || 0; render(); scrollTo(0, from && !wasTopic ? y : 0);
+  if (rec) stopRec(); q = adding = editT = ''; const from = wasTopic; last = location.hash; wasTopic = route().v === 'topic'; editing.clear(); shown.clear(); const y = spots.get(last) || 0; render(); scrollTo(0, from && !wasTopic ? y : 0);
 });
 addEventListener('resize', drawMap);
 async function start() {
   $('#sample').hidden = !demo;
   if (!demo) try { const x = await load(), old = Object.keys(x.state.topics).some(k => window.MOVED[k]); S = migrate(x.state); rev = x.rev; if (old) save(); }
   catch { if (locked) return; $('#main').innerHTML = `<div class="band"><div class="in"><p class="empty">Your saved data could not be loaded, so nothing is shown to avoid overwriting it. ${online ? 'Check your internet, then reload this page.' : 'If you use it on your Mac, open start.command. Then reload this page.'}</p></div></div>`; return; }
-  wasTopic = route().v === 'topic'; ready = true; render(); document.fonts?.ready.then(drawMap);
+  ready = true; render(); wasTopic = route().v === 'topic'; document.fonts?.ready.then(drawMap);
 }
 start();
