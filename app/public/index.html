@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System design journey</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="band"><div class="in"><b>System design journey</b><span id="stat" class="soft" role="status"></span><nav id="nav"></nav><button id="logout" type="button" hidden>Log out</button></div></header>
+<div id="sample" class="sample band" hidden><div class="in">Sample progress, to show how it looks after a few weeks. Nothing here is saved. <a href="/">Back to my journey</a></div></div>
+<main id="main"></main>
+<dialog id="login" aria-labelledby="logt"><form><h1 id="logt">System design journey</h1><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><p id="pwerr" class="err" role="alert"></p><button class="btn go">Log in</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="roadmap-data.js"></script>
+<script src="app.js"></script>
+<script src="study.js"></script>
+</body>
+</html>

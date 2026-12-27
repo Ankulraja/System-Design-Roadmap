@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System design journey</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#15161a);--ink:light-dark(#16161a,#f3f2ec);--soft:light-dark(#5b5b63,#b3b2ab);--line:light-dark(#dcdce0,#36373e);--fill:light-dark(#f4f4f2,#202127);
+--field:light-dark(#ffd21f,#202127);--on:light-dark(#16161a,#f3f2ec);--stop:light-dark(#fff,#15161a);
+--foundation:light-dark(#16161a,#ffd21f);--intermediate:light-dark(#0b4bd8,#7fabff);--advanced:light-dark(#c4122f,#ff8193);--applied:light-dark(#7a1fa2,#d9a2ff);--throughout:light-dark(#5b5b63,#b3b2ab);
+--act:light-dark(#0b4bd8,#7fabff);--onact:light-dark(#fff,#10131c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:25px;line-height:1.15;font-weight:800}h3{font-size:18px;line-height:1.25;font-weight:800}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--act)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.band{padding-inline:max(5vw,16px)}.in{max-width:1240px;margin-inline:auto}.soft{color:var(--soft)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:8px}
+header b{font-weight:800;font-size:18px;margin-right:auto}
+#nav{display:flex;flex-wrap:wrap}#nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 12px;min-height:44px;border-bottom:4px solid transparent}
+#nav a[aria-current]{border-color:var(--ink)}
+.sample{background:var(--applied);color:var(--bg);font-weight:600}.sample .in{padding-block:8px}.sample a{color:inherit}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 20px;border:2px solid var(--ink);border-radius:6px;background:none;font-weight:600;text-decoration:none;color:var(--ink)}
+.btn.go{background:var(--act);border-color:var(--act);color:var(--onact)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.field{background:var(--field);color:var(--on);padding-block:36px 28px}
+.lead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 48px;align-items:end}
+.lead p{font-size:17px;margin-bottom:14px}
+.map{position:relative;margin-top:28px}.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.st{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;background:none;border:0;padding:0;line-height:1.2;font-size:15px;color:var(--on)}
+.st i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-style:normal;font-weight:800;font-size:18px;margin-bottom:8px;padding:6px;background:conic-gradient(var(--c) var(--p),color-mix(in srgb,var(--c) 28%,var(--stop)) 0)}
+.st i span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--stop);padding-top:2px}
+.st:hover b{text-decoration:underline}.st small{font-size:14px;margin-top:2px}
+.here{position:absolute;bottom:calc(100% + 7px);white-space:nowrap;background:var(--on);color:var(--field);font-size:14px;font-weight:600;padding:3px 10px;border-radius:4px}
+.here::after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:var(--on);border-bottom:0;transform:translateX(-50%)}
+.side{display:flex;flex-wrap:wrap;gap:8px 28px;border-top:2px dashed var(--on);padding-top:12px}
+.side button{background:none;border:0;padding:8px 0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:4px;color:var(--on)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px 48px;padding-block:44px}
+.list{list-style:none;padding:0;margin-top:14px;border-top:2px solid var(--ink)}
+.list li{border-bottom:1px solid var(--line)}
+.t{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;min-height:52px;padding:10px 4px;background:none;border:0;text-align:left}
+.t:hover{background:var(--fill)}.t small{font-size:14px;color:var(--soft)}
+.pip{display:flex;gap:3px}.pip i{flex:1;height:12px;border-radius:2px;background:var(--line)}.pip i.on{background:var(--c,var(--act))}
+.lv{margin-top:18px}.lv div{display:flex;justify-content:space-between;gap:12px}.bar{height:14px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--c)}
+.how{background:var(--fill);padding-block:36px}.how ol{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.top{padding-block:32px 24px}.cols{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;padding-bottom:60px;align-items:start}
+.ph{position:sticky;top:12px;display:grid;max-height:calc(100dvh - 24px);overflow-y:auto}.ph a{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;color:var(--ink);text-decoration:none;padding:10px 8px;border-left:5px solid var(--c)}
+.ph a[aria-current]{background:var(--field);color:var(--on);font-weight:800}.ph a:hover{text-decoration:underline}
+#pick{display:none;width:100%}
+input,textarea,select{background:var(--bg);border:2px solid var(--soft);border-radius:6px;padding:9px 12px;min-height:46px;font-size:16px;width:100%}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin-bottom:28px}
+section.s{margin-top:32px}.s header{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:600}details ul{padding:0 0 14px 20px}
+.tag{display:inline-block;background:var(--c);color:var(--bg);font-weight:600;font-size:14px;padding:3px 10px;border-radius:4px}
+dialog{margin:0 0 0 auto;width:min(520px,100%);height:100dvh;max-height:none;max-width:none;border:0;background:var(--bg);color:var(--ink);padding:24px max(20px,env(safe-area-inset-right,0px))}
+dialog::backdrop{background:#0009}dialog h2{margin:14px 0 6px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}.step input{width:24px;min-height:24px;height:24px;margin:0;accent-color:var(--act)}
+dialog label.n{display:block;font-weight:600;margin:22px 0 6px}
+.day{display:grid;grid-template-columns:130px minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--line)}.day ul{padding-left:18px}
+.wk{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:4px;align-items:end;height:110px;margin-top:14px;border-bottom:2px solid var(--ink)}.wk i{background:var(--act);border-radius:3px 3px 0 0}
+.empty{padding:28px 0;max-width:60ch}
+@media(max-width:860px){.lead,.two,.cols{grid-template-columns:minmax(0,1fr)}.ph{display:none}#pick{display:block}.how ol{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{gap:20px}}
+@media(max-width:480px){.t{grid-template-columns:48px minmax(0,1fr);row-gap:2px}.t small{grid-column:2}.tools,.day{grid-template-columns:minmax(0,1fr)}.day{gap:6px}#nav a{padding-inline:8px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in"><b>System design journey</b><nav id="nav"></nav></div></header>
+<div id="sample" class="sample band" hidden><div class="in">Sample progress, to show how it looks after a few weeks. Nothing here is saved. <a href="index.html">Back to my journey</a></div></div>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script src="roadmap-data.js"></script>
+<script>
+{
+const R=window.ROADMAP,KEY='system-design-journey-v1',$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS=[['Understand','Explain the concept and the problem it solves.'],['Apply','Use it in a practical architecture or engineering exercise.'],['Defend','Compare alternatives and explain trade-offs.'],['Troubleshoot','Diagnose behavior under overload, partial failure, and changing requirements.']];
+const LEVEL={foundation:'Foundation',intermediate:'Intermediate',advanced:'Advanced',applied:'Applied practice',throughout:'Throughout'};
+const GAPS=[1,3,7,14,30];
+const T=R.flatMap(p=>p.sections.flatMap(s=>s.topics.map(t=>Object.assign(t,{p,s}))));
+const byId=new Map(T.map(t=>[t.id,t]));
+const day=(n=0,d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const nice=s=>{if(s===day())return'Today';if(s===day(-1))return'Yesterday';const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const demo=new URLSearchParams(location.search).has('sample');
+const blank=()=>({topics:{},log:[]});
+let S=blank(),saveError=false;
+if(demo){
+  T.slice(0,84).forEach((t,i)=>{const n=i<34?4:i<58?1+i%3:i<76?1:0;if(!n)return;const ago=Math.max(0,27-Math.floor(i/2.7));if([6,13,14,20].includes(ago)&&i%3)return;
+    S.topics[t.id]={m:[...Array(4)].map((_,k)=>k<n),due:day(i%11<2?0:1+i%9),r:Math.min(4,n)};
+    for(let k=0;k<n;k++)S.log.push({d:day(-Math.max(0,ago-k)),id:t.id,step:k})});
+  S.log.push({d:day(),text:'Estimated storage for 2 TB a day. I forgot replication the first time.'});
+}else{try{const x=JSON.parse(localStorage.getItem(KEY));if(x?.topics&&Array.isArray(x.log))S=x}catch{}}
+const save=()=>{if(demo)return;try{localStorage.setItem(KEY,JSON.stringify(S));saveError=false}catch{saveError=true}};
+const steps=t=>(S.topics[t.id]?.m||[]).filter(Boolean).length;
+const list=p=>p.sections.flatMap(s=>s.topics);
+const mastered=a=>a.filter(t=>steps(t)===4).length;
+const share=a=>a.length?a.reduce((n,t)=>n+steps(t),0)/(a.length*4)*100:0;
+const next=()=>T.find(t=>!steps(t));
+const due=()=>T.filter(t=>S.topics[t.id]?.due&&S.topics[t.id].due<=day());
+const pip=t=>`<span class="pip" aria-hidden="true">${STEPS.map((_,i)=>`<i class="${S.topics[t.id]?.m?.[i]?'on':''}"></i>`).join('')}</span>`;
+const word=t=>['Not started','Learning','Learning','Learning','Mastered'][steps(t)];
+const item=(t,where)=>`<li><button class="t" data-t="${esc(t.id)}" style="--c:var(--${t.p.level})">${pip(t)}<span>${esc(t.t)}${where?`<br><small>${esc(t.p.short)}, ${esc(t.s.title)}</small>`:''}</span><small>${word(t)}</small></button></li>`;
+
+function journey(){
+  const n=next(),started=T.some(steps),sec=n?.s,mainline=R.filter(p=>+p.id),extra=R.filter(p=>!+p.id),d=due().length;
+  return `<div class="field band"><div class="in"><div class="lead"><h1>${n?(started?'Next stop: ':'Your journey starts with ')+esc(started?sec.title:sec.title.toLowerCase()):'You have started every topic'}</h1>
+  <div>${n?`<p>${esc(n.t)}</p><div class="row"><button class="btn go" data-t="${esc(n.id)}">${started?'Continue':'Start first topic'}</button>${d?`<a class="btn" href="#/review">Review ${d}</a>`:''}</div>`:'<a class="btn go" href="#/review">Go to review</a>'}</div></div>
+  <div class="map" id="map"><svg aria-hidden="true"></svg>${mainline.map(p=>`<button class="st" data-go="${p.id}" style="--c:var(--${p.level});--p:${share(list(p))}%">${n?.p===p?'<span class="here">You are here</span>':''}<i><span>${p.id}</span></i><b>${esc(p.short)}</b><small>${mastered(list(p))} of ${list(p).length}</small></button>`).join('')}</div>
+  <div class="side">${extra.map(p=>`<button data-go="${p.id}">${esc(p.short)}, ${mastered(list(p))} of ${list(p).length}</button>`).join('')}</div></div></div>
+  <div class="band"><div class="in two"><div>${sec?`<h2>${esc(sec.title)}</h2><p class="soft">${mastered(sec.topics)} of ${sec.topics.length} mastered in this section</p><ul class="list">${sec.topics.map(t=>item(t)).join('')}</ul>`:''}</div>
+  <div><h2>Progress by level</h2>${['foundation','intermediate','advanced','applied','throughout'].map(l=>{const a=T.filter(t=>t.p.level===l);return`<div class="lv" style="--c:var(--${l})"><div><b>${LEVEL[l]}</b><span>${mastered(a)} of ${a.length}</span></div><div class="bar"><i style="width:${share(a)}%"></i></div></div>`}).join('')}
+  <p class="soft" style="margin-top:18px">Bars fill with every step you complete. Numbers count topics with all four steps done.</p>${demo?'':'<p style="margin-top:14px"><a href="index.html?sample=1">See it with sample progress</a></p>'}</div></div></div>
+  <div class="how band"><div class="in"><h2>A topic is mastered after four steps</h2><ol>${STEPS.map(([a,b])=>`<li><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></div></div>`;
+}
+function drawMap(){
+  const m=$('#map');if(!m)return;
+  const W=m.clientWidth,C=W>1000?6:W>600?4:2,w=W/C,H=172,top=62,st=[...m.querySelectorAll('.st')];
+  m.style.height=Math.ceil(st.length/C)*H+16+'px';
+  const pos=st.map((e,i)=>{const r=Math.floor(i/C),k=i%C,c=r%2?C-1-k:k;return{x:w*(c+.5),y:top+r*H,r}});
+  st.forEach((e,i)=>{e.style.left=pos[i].x+'px';e.style.top=pos[i].y-26+'px';e.style.width=w-46+'px'});
+  m.querySelector('svg').innerHTML=pos.slice(1).map((b,i)=>{const a=pos[i],p=R.find(p=>p.id===String(i+2)),q=a.r%2?-1:1,e=a.x+q*(w/2-10),g=16*q;
+    const d=a.r===b.r?`M${a.x} ${a.y}H${b.x}`:`M${a.x} ${a.y}H${e-g}Q${e} ${a.y} ${e} ${a.y+16}V${b.y-16}Q${e} ${b.y} ${e-g} ${b.y}H${b.x}`;
+    return`<path d="${d}" fill="none" stroke="var(--${p.level})" stroke-width="10"/>`}).join('');
+}
+let q='',f='all';
+const match=t=>(f==='all'||word(t)===f)&&(!q||(t.t+' '+t.s.title).toLowerCase().includes(q.toLowerCase()));
+function results(id){
+  if(q){const a=T.filter(match);return`<h2>${a.length} matching topic${a.length===1?'':'s'}</h2>${a.length?`<ul class="list">${a.slice(0,200).map(t=>item(t,1)).join('')}</ul>${a.length>200?'<p class="soft">Showing the first 200. Type more to narrow it down.</p>':''}`:'<p class="empty">Try a shorter word, or set the filter to all topics.</p>'}`}
+  const p=R.find(p=>p.id===id);let g='';
+  const secs=p.sections.map(s=>{const a=s.topics.filter(match);if(!a.length)return'';const h=s.group&&s.group!==g?`<h2 style="margin-top:36px">${esc(g=s.group)}</h2>`:'';
+    return h+`<section class="s"><header><h3>${s.id==='F'?'':esc(s.id.replace('11-','Problem '))+' '}${esc(s.title)}</h3><span class="soft">${mastered(s.topics)} of ${s.topics.length}</span></header><ul class="list">${a.map(t=>item(t)).join('')}</ul></section>`}).join('');
+  return`<div style="--c:var(--${p.level})"><span class="tag">${LEVEL[p.level]}</span></div><h1 style="margin:12px 0">${esc(p.title)}</h1><p class="soft">Priority: ${esc(p.priority)}${p.prerequisites?`. Before this: ${esc(p.prerequisites)}`:''}</p>
+  ${p.extras.length?`<div style="margin-top:18px">${p.extras.map(e=>`<details><summary>${esc(e.title)}</summary><ul>${e.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`).join('')}</div>`:''}${secs||'<p class="empty">No topics in this phase match the filter.</p>'}`;
+}
+function topics(id){
+  return`<div class="band"><div class="in top"><div class="tools"><input id="q" type="search" aria-label="Search all topics" placeholder="Search all ${T.length} topics" value="${esc(q)}"><select id="f" aria-label="Filter by status">${[['all','All topics'],...['Not started','Learning','Mastered'].map(x=>[x,x])].map(([v,l])=>`<option value="${v}"${v===f?' selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="cols"><nav class="ph" aria-label="Phases">${R.map(p=>`<a href="#/topics/${p.id}" style="--c:var(--${p.level})"${p.id===id?' aria-current="page"':''}><span>${+p.id?p.id:''}</span><span>${esc(p.short)}</span><span>${mastered(list(p))}/${list(p).length}</span></a>`).join('')}</nav>
+  <select id="pick" aria-label="Phase">${R.map(p=>`<option value="${p.id}"${p.id===id?' selected':''}>${+p.id?p.id+'. ':''}${esc(p.short)}</option>`).join('')}</select><div id="res">${results(id)}</div></div></div></div>`;
+}
+function review(){
+  const a=due(),up=T.filter(t=>S.topics[t.id]?.due>day()).sort((x,y)=>S.topics[x.id].due<S.topics[y.id].due?-1:1).slice(0,10);
+  return`<div class="field band"><div class="in"><h1>${a.length?`${a.length} topic${a.length===1?'':'s'} to review today`:'Nothing to review today'}</h1><p style="margin-top:12px;max-width:62ch">Try to explain each topic from memory first. If you remember it, it comes back after a longer gap: ${GAPS.join(', ')} days. If not, it comes back tomorrow.</p></div></div>
+  <div class="band"><div class="in" style="padding-block:28px 60px">${a.length?`<ul class="list">${a.map(t=>`<li class="row" style="justify-content:space-between;padding:12px 0"><span style="flex:1 1 300px"><b>${esc(t.t)}</b><br><span class="soft">${esc(t.p.short)}, ${esc(t.s.title)}</span></span><span class="row"><button class="btn" data-rev="0" data-id="${esc(t.id)}">Forgot</button><button class="btn go" data-rev="1" data-id="${esc(t.id)}">Remembered</button></span></li>`).join('')}</ul>`:up.length?'':'<p class="empty">Topics appear here the day after you complete their first step.</p>'}
+  ${up.length?`<h2 style="margin-top:36px">Coming up</h2><ul class="list">${up.map(t=>`<li class="row" style="justify-content:space-between;padding:12px 0"><span>${esc(t.t)}</span><span class="soft">${nice(S.topics[t.id].due)}</span></li>`).join('')}</ul>`:''}</div></div>`;
+}
+function log(){
+  const days=[...new Set(S.log.map(e=>e.d))].sort().reverse(),cnt=d=>S.log.filter(e=>e.d===d&&e.id).length,span=[...Array(28)].map((_,i)=>day(i-27)),max=Math.max(1,...span.map(cnt));
+  return`<div class="band"><div class="in" style="padding-block:32px 60px"><h1>${days.length?`${days.length} day${days.length===1?'':'s'} on the road`:'Your log starts today'}</h1>
+  ${days.length?`<p class="soft" style="margin-top:20px">Steps completed each day, last 4 weeks. Busiest day: ${Math.max(...span.map(cnt))}.</p><div class="wk" role="img" aria-label="Steps completed each day over the last 4 weeks">${span.map(d=>`<i title="${nice(d)}: ${cnt(d)}" style="height:${cnt(d)/max*100}%"></i>`).join('')}</div><div class="row soft" style="justify-content:space-between"><span>${nice(span[0])}</span><span>Today</span></div>`:''}
+  <form id="add" style="margin:28px 0"><label for="entry" style="font-weight:600">What did you learn today?</label><textarea id="entry" rows="3" required style="margin:8px 0 12px"></textarea><button class="btn go">Add to log</button></form>
+  ${days.map(d=>`<div class="day"><h3>${nice(d)}</h3><div>${S.log.filter(e=>e.d===d&&e.text).map(e=>`<p style="white-space:pre-wrap;margin-bottom:8px">${esc(e.text)} <button class="btn" style="min-height:44px;padding:2px 12px;border-width:1px" data-del="${S.log.indexOf(e)}">Delete</button></p>`).join('')}<ul>${[...new Set(S.log.filter(e=>e.d===d&&byId.has(e.id)).map(e=>e.id))].map(id=>`<li>${esc(byId.get(id).t)}: ${S.log.filter(e=>e.d===d&&e.id===id).map(e=>e.step==null?'reviewed':STEPS[e.step][0].toLowerCase()).join(', ')}</li>`).join('')}</ul></div></div>`).join('')}
+  <h2 style="margin-top:36px">Backup</h2><p class="soft" style="margin:6px 0 14px">Progress is saved in this browser only. Download a copy now and then.</p><div class="row"><button class="btn" id="exp">Download backup</button><button class="btn" id="imp">Restore backup</button><input type="file" id="file" accept=".json" hidden></div><p id="msg" role="status" style="margin-top:10px"></p></div></div>`;
+}
+const route=()=>{const[,v='journey',id]=location.hash.split('/');return{v:['topics','review','log'].includes(v)?v:'journey',id:R.some(p=>p.id===id)?id:(next()||T[0]).p.id}};
+function render(){
+  const{v,id}=route(),d=due().length;
+  $('#nav').innerHTML=[['journey','Journey'],['topics','Topics'],['review','Review'+(d?` (${d})`:'')],['log','Log']].map(([k,l])=>`<a href="#/${k}"${k===v?' aria-current="page"':''}>${l}</a>`).join('');
+  $('#main').innerHTML={journey,topics:()=>topics(id),review,log}[v]();drawMap();
+}
+function open(id){
+  const t=byId.get(id),x=S.topics[id]||{},nx=T[T.indexOf(t)+1],d=$('#dlg');d.dataset.id=id;
+  d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="soft">${esc(t.p.short)}, ${esc(t.s.title)}</span><button class="btn" id="close">Close</button></div><h2 id="dt">${esc(t.t)}</h2>
+  ${t.lesson?`<p><a href="${esc(t.lesson.url)}" target="_blank" rel="noopener">Open ${esc(t.lesson.title.split(' — ')[0].toLowerCase())} in Notion</a></p>`:''}
+  <div style="margin-top:14px;border-top:2px solid var(--ink)">${STEPS.map(([a,b],i)=>`<label class="step"><input type="checkbox" id="step${i}" data-step="${i}"${x.m?.[i]?' checked':''}><span><b>${a}</b><br><span class="soft">${b}</span></span></label>`).join('')}</div>
+  <label class="n" for="note">My notes</label><textarea id="note" rows="7" placeholder="Explain it in your own words">${esc(x.note)}</textarea><p id="warn" role="alert"></p>
+  ${nx?`<button class="btn go" id="nx" data-next="${esc(nx.id)}" style="margin-top:12px">Next topic</button>`:''}`;
+  if(!d.open)d.showModal();d.scrollTop=0;
+}
+const warn=()=>{const w=$('#warn');if(w)w.textContent=saveError?'This browser could not save your progress. Download a backup from the Log page.':''};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(e.target===$('#dlg')){$('#dlg').close();return}if(!b)return;const D=b.dataset;
+  if(D.t)open(D.t);else if(D.next)open(D.next);else if(b.id==='close')$('#dlg').close();
+  else if(D.go)location.hash='#/topics/'+D.go;
+  else if(D.rev){const x=S.topics[D.id];if(+D.rev)x.r=Math.min(GAPS.length-1,(x.r||0)+1);else x.r=0;x.due=day(GAPS[x.r]);S.log.push({d:day(),id:D.id});save();render()}
+  else if(D.del){S.log.splice(+D.del,1);save();render()}
+  else if(b.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='system-design-journey-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+  else if(b.id==='imp')$('#file').click();
+});
+document.addEventListener('change',async e=>{const x=e.target;
+  if(x.dataset.step){const id=$('#dlg').dataset.id,i=+x.dataset.step,o=S.topics[id]||={};o.m||=[false,false,false,false];o.m[i]=x.checked;
+    if(x.checked){S.log.push({d:day(),id,step:i});if(!o.due){o.r=0;o.due=day(1)}}
+    else{const k=S.log.findLastIndex(l=>l.id===id&&l.step===i);if(k>=0)S.log.splice(k,1);if(!o.m.some(Boolean))delete o.due}
+    save();warn()}
+  else if(x.id==='pick')location.hash='#/topics/'+x.value;
+  else if(x.id==='f'){f=x.value;$('#res').innerHTML=results(route().id)}
+  else if(x.id==='file'&&x.files[0]){try{const j=JSON.parse(await x.files[0].text());if(!j||typeof j.topics!=='object'||!j.topics||!Array.isArray(j.log))throw 0;
+    if(confirm('Replace your current progress with this backup?')){S=j;save();render();$('#msg').textContent='Backup restored.'}}catch{$('#msg').textContent='That file is not a backup from this tracker. Your progress is unchanged.'}x.value=''}
+});
+document.addEventListener('input',e=>{const x=e.target;
+  if(x.id==='note'){(S.topics[$('#dlg').dataset.id]||={}).note=x.value;save();warn()}
+  if(x.id==='q'){q=x.value.trim();$('#res').innerHTML=results(route().id)}});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#entry').value.trim();if(v){S.log.push({d:day(),text:v});save();render()}});
+$('#dlg').addEventListener('close',()=>{const id=$('#dlg').dataset.id,y=scrollY;render();scrollTo(0,y);[...document.querySelectorAll('[data-t]')].find(b=>b.dataset.t===id)?.focus({preventScroll:true})});
+addEventListener('hashchange',()=>{q='';render();scrollTo(0,0)});addEventListener('resize',drawMap);
+$('#sample').hidden=!demo;render();document.fonts?.ready.then(drawMap);
+}
+</script>
+</body>
+</html>
