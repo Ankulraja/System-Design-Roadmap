@@ -18,6 +18,13 @@ export function createOnline({ query, blob, password = '', secret = '' }) {
     await setup; return query(sql, params);
   };
 
+  // Turns a file storage problem into a message that says what to fix. Only a logged-in person sees it.
+  const files = job => job.catch(e => {
+    console.error(e); const m = String(e?.message || e);
+    if (/credentials|storeId|BLOB_STORE_ID/i.test(m)) throw fail(503, 'File storage is not connected. In Vercel, open Storage, connect a private Blob store to this project, then redeploy.');
+    if (/public (store|access)|private (store|access)/i.test(m)) throw fail(503, 'The Blob store is public. Create a new one with Private access, connect it to this project, then redeploy.');
+    throw fail(502, 'File storage error: ' + m.replace(/^Vercel Blob: /, '').slice(0, 300));
+  });
   const store = {
     async readState() {
       const [r] = await db('SELECT rev, state FROM tracker WHERE id = 1');
@@ -34,9 +41,9 @@ export function createOnline({ query, blob, password = '', secret = '' }) {
       await db('DELETE FROM tracker_backups WHERE day NOT IN (SELECT day FROM tracker_backups ORDER BY day DESC LIMIT 14)').catch(e => console.error(e));
       return rows[0].rev;
     },
-    saveFile: (name, data, type) => blob.put('files/' + name, data, { access: 'private', contentType: type, addRandomSuffix: false, allowOverwrite: false }),
+    saveFile: (name, data, type) => files(blob.put('files/' + name, data, { access: 'private', contentType: type, addRandomSuffix: false, allowOverwrite: false })),
     async openFile(name) {
-      const r = await blob.get('files/' + name, { access: 'private' });
+      const r = await files(blob.get('files/' + name, { access: 'private' }));
       if (r?.statusCode !== 200) throw fail(404, 'Not found.');
       const data = Buffer.from(await new Response(r.stream).arrayBuffer());
       return { size: data.length, read: (start, end) => Readable.from([data.subarray(start, end + 1)]) };
