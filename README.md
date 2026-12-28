@@ -1,6 +1,6 @@
 # System-Design-Roadmap
 
-A personal tracker for learning system design: 379 interview topics, each marked Beginner, Intermediate or Advanced, with links, notes, images and voice explanations.
+A personal tracker for learning system design: 386 interview topics, each marked Beginner, Intermediate or Advanced, with links, notes, images and voice explanations.
 
 ## Use it on a Mac
 Double-click `start.command`. Everything is saved in the `data/` folder, which is never uploaded to GitHub.

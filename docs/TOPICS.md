@@ -519,21 +519,12 @@ After editing, run: node scripts/build-data.mjs
 
 - [Intermediate] Why one transaction cannot cover many services
   - Why local database transactions do not cover multiple services
-- [Intermediate] Dual-write problem
-  - Database commits versus offset commits
-  - Dual-write problem
 - [Intermediate] Saga pattern
   - Sagas and compensating actions
   - Compensation failure and manual recovery
   - Saga orchestration and choreography
 - [Intermediate] Choreography versus orchestration
   - Choreography versus orchestration
-- [Intermediate] Transactional outbox
-  - Transactional outbox
-  - Transactional outbox pattern
-  - Polling outbox publishers
-  - Recovery from publication gaps
-  - Transactional outbox and inbox
 - [Intermediate] Long-running workflows and saved state
   - Workflow state persistence
   - Long-running business processes
@@ -569,11 +560,6 @@ After editing, run: node scripts/build-data.mjs
 - [Intermediate] Rate limiting algorithms
   - Token bucket and leaky bucket
   - Fixed-window and sliding-window limiters
-- [Intermediate] Backpressure
-  - Backpressure
-  - Bounded and unbounded queues
-  - Queue saturation
-  - Backpressure for slow clients
 - [Intermediate] Load shedding and admission control
   - Graceful overload handling
   - Load shedding
@@ -589,21 +575,24 @@ After editing, run: node scripts/build-data.mjs
 
 ### 4.1 Messaging basics
 
+- [Beginner] What is a message queue
 - [Beginner] Request-response versus messaging
   - Synchronous request-response versus asynchronous messaging
-- [Beginner] Queue versus publish-subscribe
-  - Queues versus publish-subscribe
-  - Work queues and competing consumers
-  - Consumer groups versus independent subscriptions
 - [Beginner] Producers, consumers, and brokers
   - Producers, consumers, brokers, and message envelopes
   - Message keys, headers, payloads, and schemas
 - [Beginner] Events versus commands
   - Event notification versus event-carried state transfer
   - Commands versus events
+- [Beginner] Queue versus publish-subscribe
+  - Queues versus publish-subscribe
+  - Work queues and competing consumers
+  - Consumer groups versus independent subscriptions
 - [Beginner] Push versus pull
   - Push versus pull delivery
   - Push versus pull models
+- [Beginner] Message acknowledgment: ACK and NACK
+- [Intermediate] Visibility timeout
 - [Intermediate] Message schemas and compatibility
   - Serialization and deserialization
   - Schema evolution and compatibility
@@ -613,6 +602,7 @@ After editing, run: node scripts/build-data.mjs
 
 ### 4.2 Kafka
 
+- [Beginner] RabbitMQ, Kafka, or Amazon SQS
 - [Beginner] Topics, partitions, and brokers
   - Brokers, topics, partitions, and replicas
 - [Beginner] Consumer groups
@@ -652,17 +642,21 @@ After editing, run: node scripts/build-data.mjs
 
 ### 4.3 Delivery guarantees
 
-- [Beginner] At-most-once delivery
+- [Beginner] Delivery guarantees: at-most-once, at-least-once, and exactly-once
   - At-most-once delivery
-- [Beginner] At-least-once delivery
   - At-most-once and at-least-once RPC execution realities
   - At-least-once delivery
   - At-least-once task execution
-- [Advanced] Exactly-once processing
   - Limits of end-to-end exactly-once effects
   - Exactly-once semantics within supported transactional boundaries
   - Effectively-once business outcomes
   - Exactly-once processing boundaries
+- [Beginner] Retry topics and delayed retries
+  - Retry topics, delayed retries, and retry scheduling
+- [Beginner] Dead-letter queues and poison messages
+  - Poison messages
+  - Dead-letter queues and dead-letter topics
+  - Retry limits and poison jobs
 - [Intermediate] Idempotent consumers and deduplication
   - Deduplication and idempotent consumers
   - Inbox and deduplication patterns
@@ -680,19 +674,35 @@ After editing, run: node scripts/build-data.mjs
   - Event-time ordering and out-of-order data
   - Duplicate and out-of-order updates
   - Ordering and versioning
-- [Beginner] Dead-letter queues and poison messages
-  - Poison messages
-  - Dead-letter queues and dead-letter topics
-  - Retry limits and poison jobs
-- [Intermediate] Retry topics and delayed retries
-  - Retry topics, delayed retries, and retry scheduling
+- [Intermediate] Preventing message loss
+- [Intermediate] Dual-write problem
+  - Database commits versus offset commits
+  - Dual-write problem
+- [Intermediate] Transactional outbox
+  - Transactional outbox
+  - Transactional outbox pattern
+  - Polling outbox publishers
+  - Recovery from publication gaps
+  - Transactional outbox and inbox
 - [Intermediate] Replaying events safely
   - Replay and recovery after consumer bugs
   - Replay, cancellation, and manual redrive
   - Safe replay and reprocessing
   - Event replay and historical corrections
 
-### 4.4 Background jobs
+### 4.4 Queues in real systems
+
+- [Beginner] Traffic spikes and load leveling
+- [Intermediate] Backpressure
+  - Backpressure
+  - Bounded and unbounded queues
+  - Queue saturation
+  - Backpressure for slow clients
+- [Intermediate] Estimating a message queue system
+- [Intermediate] Real-world message queue designs
+- [Intermediate] Message queue mistakes and when not to use one
+
+### 4.5 Background jobs
 
 - [Beginner] Background job processing
   - Background jobs versus domain events
@@ -724,7 +734,7 @@ After editing, run: node scripts/build-data.mjs
   - Duplicate schedule triggers
   - Scheduler sharding and partitioning
 
-### 4.5 Stream processing
+### 4.6 Stream processing
 
 - [Beginner] Batch versus stream processing
   - Batch processing versus streaming
