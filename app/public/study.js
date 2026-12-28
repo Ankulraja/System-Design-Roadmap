@@ -159,7 +159,7 @@ function studyItem(sec, x, i) {
   const ed = editing.has(x.id), n = sec.items.length;
   let body;
   if (sec.kind === 'short') body = ed ? area(sec.id, x, 'text', 'Describe it in two or three lines', 3, 280) : `<p style="white-space:pre-wrap;max-width:72ch">${esc(x.text)}</p>`;
-  else if (sec.kind === 'qa') body = ed ? `<label for="q-${esc(x.id)}">Question</label><input id="q-${esc(x.id)}" data-f="q" data-s="qa" data-i="${esc(x.id)}" value="${esc(x.q)}">${area('qa', x, 'text', 'Your answer', 5)}` : `<details><summary>${esc(x.q || 'Question')}</summary><div class="md">${md(x.text || 'No answer yet.')}</div></details>`;
+  else if (sec.kind === 'qa' || x.type === 'qa') body = ed ? `<label for="q-${esc(x.id)}">Question</label><input id="q-${esc(x.id)}" data-f="q" data-s="${esc(sec.id)}" data-i="${esc(x.id)}" value="${esc(x.q)}">${area(sec.id, x, 'text', 'Your answer', 5)}` : `<details><summary>${esc(x.q || 'Question')}</summary><div class="md">${md(x.text || 'No answer yet.')}</div></details>`;
   else if (x.type === 'rich') body = ed ? `<div class="md rich ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write or paste anything" data-ph="Write or paste anything: text, a ChatGPT chat, images, tables, graphs" id="text-${esc(x.id)}" data-rich="${esc(x.id)}" data-s="${esc(sec.id)}">${richHtml(x.html)}</div>` : `<div class="md rich">${richHtml(x.html, true)}</div>`;
   else if (x.type === 'image') body = `<img src="${fileUrl(x.file)}" alt="${esc(x.text || 'Saved image')}" loading="lazy">${ed ? area(sec.id, x, 'text', 'Caption', 2) : x.text ? `<p class="soft" style="margin-top:8px">${esc(x.text)}</p>` : ''}`;
   else if (x.type === 'diagram') body = (ed ? area(sec.id, x, 'text', PH.diagram, 7) : '') + `<div class="dia" data-dia="${esc(x.id)}"></div>`;
@@ -213,13 +213,13 @@ async function drawDiagram(el, code) {
   const key = el.dataset.run = String(++diaNo);
   code = (code || '').trim().replace(/^```(?:mermaid)?\s*|\s*```$/g, '').replace(/^mermaid\s+/, '');
   if (!code) { el.textContent = 'Your diagram appears here.'; return; }
-  try { await loadMermaid(); await mermaid.parse(code); const { svg } = await mermaid.render('dia' + key, code); if (el.dataset.run === key) el.innerHTML = svg; }
+  try { await loadMermaid(); await mermaid.parse(code); const { svg } = await mermaid.render('dia' + key, code); if (el.dataset.run === key) { el.innerHTML = svg; const v = el.querySelector('svg'); v.style.minWidth = Math.round(v.viewBox.baseVal.width * 0.65) + 'px'; } } // stay readable: wide ones scroll
   catch { document.getElementById('ddia' + key)?.remove(); if (el.dataset.run === key) { el.innerHTML = '<p>This is not valid Mermaid code yet, so it is shown as text.</p><pre style="white-space:pre-wrap"></pre>'; el.lastChild.textContent = code; } }
 }
 function afterTopic() {
   if (rec?.mr && rec.on) { const b = $('#recgo'); b.textContent = 'Stop and save'; b.classList.add('stop'); $('#lang').value = rec.lang; $('#lang').disabled = true; say('#live', (rec.text + ' ' + rec.interim).trim() || 'Listening'); }
   const items = new Map((peek({ id: route().id })?.sections || []).flatMap(s => s.items).map(x => [x.id, x]));
-  document.querySelectorAll('.rich:not(.ed) pre').forEach(el => { if (!MERMAID.test(el.textContent + '\n')) return; const d = document.createElement('div'), code = el.textContent; d.className = 'dia'; el.replaceWith(d); drawDiagram(d, code); });
+  document.querySelectorAll('.md:not(.ed) pre').forEach(el => { if (!MERMAID.test(el.textContent + '\n')) return; const d = document.createElement('div'), code = el.textContent; d.className = 'dia'; el.replaceWith(d); drawDiagram(d, code); });
   document.querySelectorAll('[data-dia]').forEach(el => drawDiagram(el, items.get(el.dataset.dia)?.text));
 }
 
