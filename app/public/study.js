@@ -94,7 +94,7 @@ const editing = new Set();
 const here = () => study(route().id);
 const find = (sid, iid) => { const s = here(); const l = sid === 'links' ? s.links : sid === 'recs' ? s.recs : s.sections.find(x => x.id === sid).items; return { l, i: l.findIndex(x => x.id === iid) }; };
 const keep = fn => { const y = scrollY; fn(); scrollTo(0, y); };
-const redraw = focus => keep(() => { render(); if (focus) document.getElementById(focus)?.focus(); });
+const redraw = focus => keep(() => { const open = [...document.querySelectorAll('details[open][id]')].map(e => e.id); render(); open.forEach(i => { const e = document.getElementById(i); if (e) e.open = true; }); if (focus) document.getElementById(focus)?.focus(); });
 
 let toastTimer;
 function toast(text, undo) {
@@ -161,7 +161,7 @@ function studyItem(sec, x, i) {
   const ed = editing.has(x.id), n = sec.items.length;
   let body;
   if (sec.kind === 'short') body = ed ? area(sec.id, x, 'text', 'Describe it in two or three lines', 3, 280) : `<p style="white-space:pre-wrap">${esc(x.text)}</p>`;
-  else if (sec.kind === 'qa' || x.type === 'qa') body = ed ? `<label for="q-${esc(x.id)}">Question</label><input id="q-${esc(x.id)}" data-f="q" data-s="${esc(sec.id)}" data-i="${esc(x.id)}" value="${esc(x.q)}">${area(sec.id, x, 'text', 'Your answer', 5)}` : `<details><summary>${esc(x.q || 'Question')}</summary><div class="md">${md(x.text || 'No answer yet.')}</div></details>`;
+  else if (sec.kind === 'qa' || x.type === 'qa') body = ed ? `<label for="q-${esc(x.id)}">Question</label><input id="q-${esc(x.id)}" data-f="q" data-s="${esc(sec.id)}" data-i="${esc(x.id)}" value="${esc(x.q)}">${area(sec.id, x, 'text', 'Your answer', 5)}` : `<details id="ans-${esc(x.id)}"><summary>${esc(x.q || 'Question')}</summary><div class="md">${md(x.text || 'No answer yet.')}</div></details>`;
   else if (x.type === 'rich') body = ed ? `<div class="md rich ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write or paste anything" data-ph="Write or paste anything: text, a ChatGPT chat, images, tables, graphs" id="text-${esc(x.id)}" data-rich="${esc(x.id)}" data-s="${esc(sec.id)}">${richHtml(x.html)}</div>` : `<div class="md rich">${richHtml(x.html, true)}</div>`;
   else if (x.type === 'image') body = `<img src="${fileUrl(x.file)}" alt="${esc(x.text || 'Saved image')}" loading="lazy">${ed ? area(sec.id, x, 'text', 'Caption', 2) : x.text ? `<p class="soft" style="margin-top:8px">${esc(x.text)}</p>` : ''}`;
   else if (x.type === 'diagram') body = (ed ? area(sec.id, x, 'text', PH.diagram, 7) : '') + `<div class="dia" data-dia="${esc(x.id)}"></div>`;
@@ -458,11 +458,25 @@ document.addEventListener('submit', async e => {
   } catch {}
 });
 
+/* ---------- new version ---------- */
+// A tab can stay open for days. When a newer version is online, load it as soon as nothing is being written.
+const appStamp = async () => (await Promise.all(['app.css', 'app.js', 'study.js', 'roadmap-data.js'].map(async f => { const r = await fetch(f, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) throw Error(f); return r.headers.get('etag') || ''; }))).join();
+const busy = () => dirty || saving || stuck || locked || rec || unsaved.length || loading.size || editing.size || adding || editT || [...document.querySelectorAll('#main input:not([type=search]), #main textarea')].some(e => e.value !== e.defaultValue);
+let stamp, checked = 0;
+async function checkVersion() {
+  if (demo || !stamp || Date.now() - checked < 30000) return;
+  checked = Date.now();
+  try { if (await appStamp() === stamp) return; if (busy()) { checked = 0; return; } sessionStorage.setItem('spot', JSON.stringify([location.hash, scrollY])); location.reload(); } catch {}
+}
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
+addEventListener('focus', checkVersion);
+appStamp().then(x => { stamp = x; }, () => {});
+
 /* ---------- start ---------- */
 const spots = new Map(); let last = location.hash, wasTopic = false;
 addEventListener('scroll', () => spots.set(last, scrollY), { passive: true });
 addEventListener('hashchange', () => {
-  if (rec) stopRec(); q = adding = editT = ''; const from = wasTopic; last = location.hash; wasTopic = route().v === 'topic'; editing.clear(); shown.clear(); const y = spots.get(last) || 0; render(); scrollTo(0, from && !wasTopic ? y : 0);
+  if (rec) stopRec(); q = adding = editT = ''; const from = wasTopic; last = location.hash; wasTopic = route().v === 'topic'; editing.clear(); shown.clear(); const y = spots.get(last) || 0; render(); scrollTo(0, from && !wasTopic ? y : 0); checkVersion();
 });
 addEventListener('resize', drawMap);
 async function start() {
@@ -470,5 +484,6 @@ async function start() {
   if (!demo) try { const x = await load(), old = Object.keys(x.state.topics).some(k => window.MOVED[k]); S = migrate(x.state); rev = x.rev; if (old) save(); }
   catch { if (locked) return; $('#main').innerHTML = `<div class="band"><div class="in"><p class="empty">Your saved data could not be loaded, so nothing is shown to avoid overwriting it. ${online ? 'Check your internet, then reload this page.' : 'If you use it on your Mac, open start.command. Then reload this page.'}</p></div></div>`; return; }
   ready = true; render(); wasTopic = route().v === 'topic'; document.fonts?.ready.then(drawMap);
+  try { const [h, y] = JSON.parse(sessionStorage.getItem('spot') || '[]'); sessionStorage.removeItem('spot'); if (h === location.hash) scrollTo(0, y); } catch {}
 }
 start();
