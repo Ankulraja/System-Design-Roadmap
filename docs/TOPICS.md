@@ -338,12 +338,14 @@ After editing, run: node scripts/build-data.mjs
   - Failover detection and promotion
   - Failover testing and failback
   - Database failover testing
-- [Intermediate] Partitioning: range, hash, and directory
-  - Range-based, hash-based, and directory-based partitioning
+- [Intermediate] Partitioning: range, list, and hash
+  - Range-based, list-based, and hash-based partitioning
 - [Intermediate] Sharding and choosing a shard key
-  - Table partitioning versus distributed sharding
+  - Range, hash, geographic, and directory-based sharding
   - Shard key selection and cardinality
   - Partition-aware routing
+- [Intermediate] Sharding versus partitioning
+  - Table partitioning versus distributed sharding
 - [Intermediate] Hot shards and hot partitions
   - Hot shards and uneven distribution
   - Fanout bottlenecks and hot partitions

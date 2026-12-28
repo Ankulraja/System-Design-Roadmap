@@ -184,7 +184,7 @@
  "7.2/failover-detection-and-promotion": "failover-and-promotion",
  "7.2/failover-testing-and-failback": "failover-and-promotion",
  "7.4/database-failover-testing": "failover-and-promotion",
- "2.6/range-based-hash-based-and-directory-based-partitioning": "partitioning-range-hash-and-directory",
+ "2.6/range-based-hash-based-and-directory-based-partitioning": "partitioning-range-list-and-hash",
  "2.6/table-partitioning-versus-distributed-sharding": "sharding-and-choosing-a-shard-key",
  "2.6/shard-key-selection-and-cardinality": "sharding-and-choosing-a-shard-key",
  "10.4/partition-aware-routing": "sharding-and-choosing-a-shard-key",
@@ -887,5 +887,6 @@
  "F/complete-a-system-design-and-defend-it-under-interviewer-challenges": "full-mock-interview",
  "at-most-once-delivery": "delivery-guarantees-at-most-once-at-least-once-and-exactly-once",
  "at-least-once-delivery": "delivery-guarantees-at-most-once-at-least-once-and-exactly-once",
- "exactly-once-processing": "delivery-guarantees-at-most-once-at-least-once-and-exactly-once"
+ "exactly-once-processing": "delivery-guarantees-at-most-once-at-least-once-and-exactly-once",
+ "partitioning-range-hash-and-directory": "partitioning-range-list-and-hash"
 }
