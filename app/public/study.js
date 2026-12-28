@@ -133,7 +133,10 @@ const md = s => DOMPurify.sanitize(marked.parse(s || '', { breaks: true, gfm: tr
 const safeUrl = s => { try { const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : 'https://' + s); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : ''; } catch { return ''; } };
 const source = u => { try { const h = new URL(u).hostname.replace(/^www\.|^m\./, ''); return /(^|\.)youtube\.com$|^youtu\.be$/.test(h) ? 'YouTube' : /(^|\.)chatgpt\.com$|^chat\.openai\.com$/.test(h) ? 'ChatGPT chat' : /(^|\.)claude\.ai$/.test(h) ? 'Claude chat' : /(^|\.)notion\.(so|site|com)$/.test(h) ? 'Notion' : /(^|\.)github\.com$/.test(h) ? 'GitHub' : /(^|\.)medium\.com$/.test(h) ? 'Medium' : h; } catch { return ''; } };
 const fileUrl = n => '/files/' + encodeURIComponent(n);
-const act = (a, label, sid, iid, cls = '') => `<button class="sm ${cls}" data-act="${a}" data-s="${esc(sid)}" data-i="${esc(iid)}">${label}</button>`;
+const PEN = 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', BIN = 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13';
+const ACT_ICON = { up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', edit: PEN, rename: PEN, del: BIN, delsec: BIN };
+const iconBtn = (label, d, attrs, cls = '') => `<button class="ib ${cls}" ${attrs} aria-label="${label}" title="${label}"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+const act = (a, label, sid, iid, cls = '') => { const at = `data-act="${a}" data-s="${esc(sid)}" data-i="${esc(iid)}"`; return ACT_ICON[a] ? iconBtn(label, ACT_ICON[a], at, cls) : `<button class="sm ${cls}" ${at}>${label}</button>`; };
 const area = (sid, x, field, ph, rows, max) => `<textarea id="${field}-${esc(x.id)}" data-f="${field}" data-s="${esc(sid)}" data-i="${esc(x.id)}" rows="${rows}" placeholder="${ph}" aria-label="${ph}"${max ? ` maxlength="${max}"` : ''}>${esc(x[field])}</textarea>`;
 const PH = { text: 'Write your explanation', chat: 'Paste the ChatGPT or Claude answer here', diagram: 'Paste Mermaid code, for example: flowchart LR; Client --> LoadBalancer --> Server' };
 
@@ -148,12 +151,11 @@ const LOGO = {
 };
 const logo = k => LOGO[k] ? `<svg class="lg" viewBox="0 0 24 24" role="img" aria-label="${k}"><title>${k}</title><path fill="${LOGO[k][0]}" d="${LOGO[k][1]}"/></svg>`
   : `<svg class="lg ln" viewBox="0 0 24 24" role="img" aria-label="${esc(k)}"><title>${esc(k)}</title><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg>`;
-const iconAct = (a, label, iid, d) => `<button class="ib" data-act="${a}" data-s="links" data-i="${esc(iid)}" aria-label="${label}" title="${label}"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
 function linkItem(x) {
   const ed = editing.has(x.id), url = safeUrl(x.url);
   return `<div class="it li">${logo(source(url))}<div><a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Added ${esc(nice(x.d))}">${esc(x.title || x.url)}</a>
   ${ed ? `<label for="title-${esc(x.id)}">Title</label><input id="title-${esc(x.id)}" data-f="title" data-s="links" data-i="${esc(x.id)}" value="${esc(x.title)}"><label for="text-${esc(x.id)}">Key points, in case this link stops working</label>${area('links', x, 'text', 'What did it teach you?', 4)}${act('done', 'Done', 'links', x.id, 'add')}` : x.text ? `<div class="md">${md(x.text)}</div>` : `<button class="kp" data-act="edit" data-s="links" data-i="${esc(x.id)}">Add key points</button>`}</div>
-  ${ed ? '' : `<div class="ibs">${iconAct('edit', 'Edit', x.id, 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4')}${iconAct('del', 'Delete', x.id, 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</div>`}</div>`;
+  ${ed ? '' : `<div class="ibs">${act('edit', 'Edit', 'links', x.id)}${act('del', 'Delete', 'links', x.id, 'del')}</div>`}</div>`;
 }
 function studyItem(sec, x, i) {
   const ed = editing.has(x.id), n = sec.items.length;
@@ -164,8 +166,8 @@ function studyItem(sec, x, i) {
   else if (x.type === 'image') body = `<img src="${fileUrl(x.file)}" alt="${esc(x.text || 'Saved image')}" loading="lazy">${ed ? area(sec.id, x, 'text', 'Caption', 2) : x.text ? `<p class="soft" style="margin-top:8px">${esc(x.text)}</p>` : ''}`;
   else if (x.type === 'diagram') body = (ed ? area(sec.id, x, 'text', PH.diagram, 7) : '') + `<div class="dia" data-dia="${esc(x.id)}"></div>`;
   else body = ed ? area(sec.id, x, 'text', PH[x.type], 9) : `<div class="md${x.type === 'chat' ? ' chat' : ''}">${md(x.text)}</div>`;
-  return `<div class="it">${body}<div class="acts${ed ? ' keep' : ''}">
-  ${i ? act('up', 'Move up', sec.id, x.id) : ''}${i < n - 1 ? act('down', 'Move down', sec.id, x.id) : ''}${act(ed ? 'done' : 'edit', ed ? 'Done' : x.type === 'image' ? 'Edit caption' : 'Edit', sec.id, x.id)}${act('del', 'Delete', sec.id, x.id, 'del')}</div></div>`;
+  const acts = `<div class="acts${ed ? ' keep' : ''}">${i ? act('up', 'Move up', sec.id, x.id) : ''}${i < n - 1 ? act('down', 'Move down', sec.id, x.id) : ''}${act(ed ? 'done' : 'edit', ed ? 'Done' : x.type === 'image' ? 'Edit caption' : 'Edit', sec.id, x.id)}${act('del', 'Delete', sec.id, x.id, 'del')}</div>`;
+  return `<div class="it">${ed ? body + acts : acts + body}</div>`;
 }
 function section(x) {
   const own = !HINT[x.id], ed = editing.has(x.id), add = (type, label) => `<button class="sm add" data-act="add" data-s="${esc(x.id)}" data-type="${type}">${label}</button>`;
@@ -188,7 +190,7 @@ function topicPage(id) {
   return `<div class="band"><div class="in tpg"><nav class="sib" aria-label="${esc(t.s.title)}"><a class="up" href="#/topics/${esc(t.p.id)}">${esc(t.p.short)}</a><h2>${esc(t.s.title)}</h2><p class="soft">${mastered(sib)} of ${sib.length} done</p><div class="bar"><i style="width:${share(sib)}%"></i></div>
   <ul>${sib.map(x => `<li><a href="#/topic/${esc(x.id)}"${x === t ? ' aria-current="page"' : ''}><span class="tick${isDone(x) ? ' on' : ''}" role="img" aria-label="${isDone(x) ? 'Done' : 'Not done'}"></span><span>${esc(x.t)}</span></a></li>`).join('')}</ul></nav>
   <div class="hd"><a class="crumb" href="#/topics/${esc(t.p.id)}">${esc(t.p.short)} / ${esc(t.s.title)}</a>
-  <div class="ttl"><h1>${esc(t.t)}</h1><button class="btn${isDone(t) ? ' on' : ''}" id="done" data-act="toggle" aria-pressed="${isDone(t)}"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7"/></svg>${isDone(t) ? 'Done' : 'Mark as done'}</button></div>${editT === t.id ? topicForm(t, t.s.id) : ''}<div class="sub"><div class="about">${chip(t)}${t.mine && editT !== t.id ? `<span><button class="sm" data-tedit="${esc(t.id)}">Edit</button><button class="sm del" data-tdel="${esc(t.id)}">Delete</button></span>` : ''}${t.covers.length ? `<span class="soft">Covers: ${t.covers.map(esc).join('; ')}</span>` : ''}</div><div class="lk">${t.lessons || s.links.length ? '' : `<div class="logos">${['YouTube', 'ChatGPT chat', 'Claude chat', 'Notion', 'Article'].map(logo).join('')}</div>`}<form id="addlink"><input id="url" aria-label="YouTube, article or chat link" placeholder="Paste a link" required autocomplete="off"><button class="plus" aria-label="Add link" title="Add link"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form></div></div><p class="err" id="linkerr" role="alert"></p>
+  <div class="ttl"><h1>${esc(t.t)}</h1><button class="btn${isDone(t) ? ' on' : ''}" id="done" data-act="toggle" aria-pressed="${isDone(t)}"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7"/></svg>${isDone(t) ? 'Done' : 'Mark as done'}</button></div>${editT === t.id ? topicForm(t, t.s.id) : ''}<div class="sub"><div class="about">${chip(t)}${t.mine && editT !== t.id ? `<span class="tacts">${iconBtn('Edit topic', PEN, `data-tedit="${esc(t.id)}"`)}${iconBtn('Delete topic', BIN, `data-tdel="${esc(t.id)}"`, 'del')}</span>` : ''}${t.covers.length ? `<span class="soft">Covers: ${t.covers.map(esc).join('; ')}</span>` : ''}</div><div class="lk">${t.lessons || s.links.length ? '' : `<div class="logos">${['YouTube', 'ChatGPT chat', 'Claude chat', 'Notion', 'Article'].map(logo).join('')}</div>`}<form id="addlink"><input id="url" aria-label="YouTube, article or chat link" placeholder="Paste a link" required autocomplete="off"><button class="plus" aria-label="Add link" title="Add link"><svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form></div></div><p class="err" id="linkerr" role="alert"></p>
   ${t.lessons || s.links.length ? `<div class="links" id="sec-links">${(t.lessons || []).map(l => `<div class="it li">${logo('Notion')}<div><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.title)}</a></div></div>`).join('')}${s.links.map(linkItem).join('')}</div>` : ''}</div>
   <div class="tp">${s.sections.filter(see).map(section).join('')}
   ${voice ? `<section class="sec" id="sec-voice"><header><h2>In my own words</h2></header>
